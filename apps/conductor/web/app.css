@@ -1,0 +1,26 @@
+/* Additions to the mockup stylesheet for what the live app needs and a static page does not. */
+
+/* A button that reads as a link (Reset, Sign in): the mockups use <a class="link">. */
+button.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The settings form holds several cards under headings. */
+.setform {
+  display: grid;
+  gap: 0.75rem;
+}
+.setform .sec__head {
+  margin-block-start: 0.75rem;
+}
+
+/* A preview that is a real image. */
+.acard__pv img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}

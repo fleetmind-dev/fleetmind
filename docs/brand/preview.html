@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fleetmind brand preview</title>
+<link rel="icon" href="logos/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="palette.css">
+<link rel="stylesheet" href="motion.css">
+<style>
+@font-face { font-family: "Geologica"; src: url("fonts/geologica-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body { margin: 0; background: var(--fm-bg); color: var(--fm-text); font: 400 0.9375rem/1.5 var(--fm-font); }
+main { max-inline-size: 1160px; margin-inline: auto; padding: 24px 20px 96px; }
+h1 { font-size: 1.75rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; margin: 0; }
+h2 { font-size: 1.5rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; margin: 64px 0 6px; text-wrap: balance; }
+h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; margin: 0 0 4px; }
+h4 { font-size: 0.75rem; font-weight: 600; line-height: 1.4; color: var(--fm-text-2); margin: 0 0 8px; }
+p { margin: 0 0 12px; color: var(--fm-text-2); max-inline-size: 70ch; text-wrap: pretty; }
+code { font: 0.8125rem var(--fm-mono); }
+img, svg { display: block; }
+:focus-visible { outline: 2px solid var(--fm-focus); outline-offset: 2px; }
+
+/* a subtree pinned to one theme: every token below it resolves for that theme */
+.lt { color-scheme: light; }
+.dk { color-scheme: dark; }
+.pane { background: var(--fm-bg); color: var(--fm-text); border: 1px solid var(--fm-border); border-radius: var(--fm-radius-lg); padding: 20px; min-inline-size: 0; }
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.stack { display: grid; gap: 12px; }
+.card { background: var(--fm-raised); border: 1px solid var(--fm-border); border-radius: var(--fm-radius-lg); padding: 20px; margin-block-start: 16px; min-inline-size: 0; }
+.top { display: flex; align-items: center; gap: 16px; justify-content: space-between; flex-wrap: wrap; margin-block-end: 12px; }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.row--end { align-items: end; }
+.muted { color: var(--fm-text-2); }
+.num { font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+
+/* controls, drawn with the tokens only */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-block-size: 2.25rem; padding: 0 1rem; border: 0; border-radius: var(--fm-radius-pill); background: var(--fm-surface-2); color: var(--fm-text); font: 600 0.875rem/1 var(--fm-font); white-space: nowrap; text-decoration: none; cursor: pointer; }
+.btn--primary, .btn[aria-pressed="true"] { background: var(--fm-text); color: var(--fm-bg); }
+.btn--accent { background: var(--fm-accent); color: var(--fm-on-accent); border-radius: var(--fm-radius-md); min-block-size: 2.5rem; }
+.btn--accent:hover { background: var(--fm-accent-hover); }
+.btn .fm-mark { inline-size: 1.25rem; block-size: 1.25rem; }
+/* the one-colour symbol file is black; invert it wherever the interface paints it light */
+.g { inline-size: 1em; block-size: 1em; }
+.g--accent, .lt .g--ink, .dk .g--text { filter: invert(1); }
+/* the rule of the mark, carried into the interface: the master is a circle, a machine is a rounded square */
+.av { --sz: 44px; display: inline-grid; place-items: center; flex: none; inline-size: var(--sz); block-size: var(--sz); border-radius: 50%; background: var(--fm-accent); color: var(--fm-on-accent); font-size: calc(var(--sz) * 0.58); }
+.av--mark { border-radius: calc(var(--sz) * 0.3); background: var(--fm-text); color: var(--fm-bg); font-size: calc(var(--sz) * 0.64); }
+.av--node { border-radius: calc(var(--sz) * 0.3); background: var(--fm-neutral-solid); font: 600 0.8125rem/1 var(--fm-font); }
+.av--sm { --sz: 32px; }
+.av--xs { --sz: 22px; }
+.badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.6rem; border-radius: var(--fm-radius-pill); font-size: 0.75rem; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+.badge--ok { background: color-mix(in srgb, var(--fm-success) 14%, transparent); color: var(--fm-success); }
+.badge--warn { background: color-mix(in srgb, var(--fm-warning) 16%, transparent); color: var(--fm-warning); }
+.badge--bad { background: color-mix(in srgb, var(--fm-danger) 14%, transparent); color: var(--fm-danger); }
+.badge--info { background: color-mix(in srgb, var(--fm-info) 14%, transparent); color: var(--fm-info); }
+.dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--fm-success-solid); display: inline-block; flex: none; }
+.dot--warn { background: var(--fm-warning-solid); }
+.dot--info { background: var(--fm-info-solid); }
+.count { display: inline-grid; place-items: center; min-inline-size: 1.25rem; block-size: 1.25rem; padding: 0 0.35rem; border-radius: var(--fm-radius-pill); background: var(--fm-info-solid); color: var(--fm-on-accent); font-size: 0.75rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.input { inline-size: 100%; min-block-size: 2.5rem; padding: 0 0.875rem; border-radius: var(--fm-radius-md); border: 1px solid var(--fm-border-strong); background: var(--fm-raised); color: var(--fm-text); font: 400 1rem var(--fm-font); }
+.input::placeholder { color: var(--fm-text-2); opacity: 1; }
+.switch { position: relative; flex: none; inline-size: 2.5rem; block-size: 1.5rem; border-radius: var(--fm-radius-pill); background: var(--fm-success-solid); border: 0; padding: 0; cursor: pointer; }
+.switch::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-end: 3px; inline-size: 1.125rem; block-size: 1.125rem; border-radius: 50%; background: var(--fm-on-success-solid); }
+.switch[aria-checked="false"] { background: transparent; box-shadow: inset 0 0 0 2px var(--fm-border-strong); }
+.switch[aria-checked="false"]::after { inset-inline: 4px auto; inset-block-start: 4px; inline-size: 1rem; block-size: 1rem; background: var(--fm-border-strong); }
+.link { color: var(--fm-accent-text); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: from-font; }
+
+/* the logo */
+.lead { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; min-block-size: 132px; padding-block-end: 8px; }
+.lead .sym { inline-size: 112px; }
+.lead .lock { inline-size: min(100%, 300px); block-size: auto; }
+.spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; margin: 12px 0 0; padding-block-start: 16px; border-block-start: 1px solid var(--fm-border); }
+.spec > div { min-inline-size: 0; }
+.spec > .wide { grid-column: 1 / -1; }
+.icon { border-radius: 22.3%; box-shadow: 0 0 0 1px var(--fm-border); }
+.icon--mask { border-radius: 50%; }
+/* a tab strip: the tab's corners are the strip's radius minus the gap above it */
+.tabs { --fm-nest-radius: var(--fm-radius-md); --fm-nest-inset: 6px; display: flex; align-items: end; gap: 4px; padding: var(--fm-nest-inset) var(--fm-nest-inset) 0; border-radius: var(--fm-nest-radius) var(--fm-nest-radius) 0 0; background: var(--fm-surface-2); max-inline-size: 100%; }
+.tab { display: inline-flex; align-items: center; gap: 8px; min-inline-size: 0; padding: 7px 10px; border-radius: var(--fm-radius-inner) var(--fm-radius-inner) 0 0; background: var(--fm-bg); font-size: 0.75rem; color: var(--fm-text); white-space: nowrap; }
+.tab .x { margin-inline-start: 12px; color: var(--fm-text-2); }
+figure { margin: 0; }
+figcaption { margin-block-start: 8px; font-size: 0.75rem; color: var(--fm-text-2); }
+.why { margin: 8px 0 0; padding-inline-start: 1.1em; color: var(--fm-text-2); max-inline-size: 78ch; }
+.why li { margin-block-end: 6px; }
+.why b { color: var(--fm-text); font-weight: 600; }
+
+/* where it lives: browser tab over the app header, and a phone home screen */
+.places { display: grid; gap: 20px; }
+.shot { max-inline-size: 420px; }
+.shot .tabs { inline-size: 100%; }
+.appbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px 14px; background: var(--fm-bg); border: 1px solid var(--fm-border); border-block-start: 0; border-radius: 0 0 var(--fm-radius-md) var(--fm-radius-md); }
+.appbar img { block-size: 26px; inline-size: auto; }
+/* a stand-in wallpaper, not brand colours; its padding is wider than its radius, so the icons keep the platform's own shape */
+.phone { display: flex; gap: 18px; flex-wrap: wrap; inline-size: fit-content; max-inline-size: 100%; padding: 24px; border-radius: 20px; background: linear-gradient(160deg, #c7d2fe, #fbcfe8); color: #111111; }
+.dk .phone { background: linear-gradient(160deg, #1e1b4b, #4a044e); color: #ffffff; }
+.app-ic { display: grid; justify-items: center; gap: 5px; font-size: 0.6875rem; }
+.app-ic i, .app-ic img { display: block; inline-size: 52px; block-size: 52px; border-radius: 22.3%; }
+
+/* motion */
+.motion { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-block-start: 12px; }
+.move { display: flex; flex-direction: column; gap: 6px; min-block-size: 250px; padding: 18px; background: var(--fm-raised); border: 1px solid var(--fm-border); border-radius: var(--fm-radius-lg); min-inline-size: 0; }
+.move p { margin: 0; font-size: 0.8125rem; }
+.move code { color: var(--fm-text-2); }
+.stage { flex: 1; display: flex; align-items: center; justify-content: center; gap: 12px; min-block-size: 132px; padding: 14px; }
+.stage .fm-mark { inline-size: 96px; block-size: 96px; flex: none; }
+.stage .fm-intro { inline-size: min(100%, 250px); block-size: auto; }
+.stage .fm-fleet { inline-size: 150px; block-size: auto; }
+.stage .fm-cursor { inline-size: 40px; block-size: 40px; }
+.stage .btn .fm-mark { inline-size: 1.25rem; block-size: 1.25rem; }
+.stage a { border-radius: var(--fm-radius-md); }
+.is-paused :is(.fm-ink, .fm-dot, .fm-word) { animation-play-state: paused; }
+
+/* corners */
+.nests { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.nest { --fm-nest-radius: var(--fm-radius-lg); --fm-nest-inset: 6px; display: flex; align-items: center; gap: 12px; padding: var(--fm-nest-inset); padding-inline-end: 16px; border-radius: var(--fm-nest-radius); background: var(--fm-surface); font-size: 0.875rem; font-weight: 600; }
+.nest .av { --sz: 44px; border-radius: var(--fm-radius-inner); }
+.nest--flush { --fm-nest-inset: 0px; overflow: hidden; }
+.nest--flush .av { border-radius: 0; }
+.nest--off .av { border-radius: 3px; }
+
+/* type */
+.type__mark { font-size: clamp(2.5rem, 7vw, 4.5rem); font-weight: 640; letter-spacing: -0.015em; line-height: 1.1; }
+.type__head { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; text-wrap: balance; margin-block: 8px; }
+.weights { display: flex; gap: 18px; flex-wrap: wrap; font-size: 1.25rem; line-height: 1.3; }
+
+/* palette */
+.ramp { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.sw { border-radius: var(--fm-radius-sm); overflow: hidden; border: 1px solid var(--fm-border); background: var(--fm-raised); font-size: 0.75rem; min-inline-size: 0; }
+.sw i { display: block; block-size: 44px; }
+.sw span { display: block; padding: 5px 8px 6px; color: var(--fm-text); overflow-wrap: anywhere; }
+.sw small { display: block; color: var(--fm-text-2); font: 0.6875rem var(--fm-mono); }
+.hues { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 16px; }
+.sem { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px; }
+.chart { display: flex; align-items: end; gap: 2px; block-size: 132px; padding: 12px 12px 0; background: var(--fm-raised); border: 1px solid var(--fm-border); border-radius: var(--fm-radius-md); }
+.chart div { flex: 1; border-radius: 4px 4px 0 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-block-start: 10px; font-size: 0.75rem; color: var(--fm-text-2); }
+.legend i { display: inline-block; inline-size: 10px; block-size: 10px; border-radius: 3px; margin-inline-end: 6px; }
+table { inline-size: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+th, td { text-align: start; padding: 6px 8px; border-block-end: 1px solid var(--fm-border); white-space: nowrap; }
+th { font-size: 0.75rem; color: var(--fm-text-2); font-weight: 600; }
+td.num { font-variant-numeric: tabular-nums; }
+.aa { display: inline-block; padding: 1px 8px; border-radius: 6px; font-weight: 600; margin-inline-end: 8px; }
+.fail { color: var(--fm-danger); font-weight: 600; }
+summary { cursor: pointer; font-weight: 600; font-size: 0.875rem; padding-block: 6px; }
+
+/* mock app shell: icon rail, chat list, conversation */
+.app { padding: 0; overflow: hidden; display: grid; grid-template-columns: auto 256px minmax(0, 1fr); }
+.rail { display: grid; align-content: start; justify-items: center; gap: 4px; padding: 12px 6px; background: var(--fm-bg-subtle); }
+.rail .av { margin-block-end: 10px; }
+.rail__item { display: grid; justify-items: center; gap: 2px; inline-size: 60px; padding: 4px 0; color: var(--fm-text-2); font-size: 0.6875rem; font-weight: 500; text-decoration: none; }
+.rail__ic { display: grid; place-items: center; inline-size: 40px; block-size: 34px; border-radius: var(--fm-radius-md); }
+.rail__ic svg { inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rail__item[aria-current] { color: var(--fm-text); }
+.rail__item[aria-current] .rail__ic { background: var(--fm-surface-2); }
+.side { display: grid; align-content: start; gap: 2px; padding: 12px 8px; border-inline-end: 1px solid var(--fm-border); }
+.side__row { --fm-nest-radius: var(--fm-radius-lg); --fm-nest-inset: 8px; display: flex; align-items: center; gap: 10px; padding: var(--fm-nest-inset); border-radius: var(--fm-nest-radius); font-size: 0.875rem; min-inline-size: 0; }
+.side__row .av--node { border-radius: var(--fm-radius-inner); }
+.side__row.is-on { background: var(--fm-surface); }
+.side__b { display: grid; flex: 1; min-inline-size: 0; }
+.side__b b { font-weight: 600; }
+.side__b small { display: flex; align-items: center; gap: 6px; color: var(--fm-text-2); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side .input { margin-block-start: 10px; }
+.chat { padding: 14px 16px 16px; display: grid; gap: 10px; align-content: start; min-inline-size: 0; }
+.chat__head { display: inline-flex; align-items: center; gap: 8px; justify-self: start; padding: 6px 12px 6px 8px; border-radius: var(--fm-radius-md); background: var(--fm-raised); border: 1px solid var(--fm-border); font-size: 0.8125rem; }
+.msg { background: var(--fm-surface); border-radius: var(--fm-radius-lg); padding: 10px 14px; max-inline-size: min(520px, 88%); font-size: 0.875rem; justify-self: start; }
+.msg--me { background: var(--fm-accent); color: var(--fm-on-accent); justify-self: end; }
+.msg--me code { background: var(--fm-accent-hover); border-radius: 4px; padding: 1px 5px; }
+.meter { display: grid; grid-template-columns: auto minmax(60px, 1fr) auto; align-items: center; gap: 10px; font-size: 0.8125rem; color: var(--fm-text-2); }
+.meter__track { block-size: 8px; border-radius: var(--fm-radius-pill); background: var(--fm-surface-2); overflow: hidden; }
+.meter__track i { display: block; block-size: 100%; inline-size: 86%; border-radius: inherit; background: var(--fm-warning-solid); }
+.meter b { color: var(--fm-warning); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.setting { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--fm-radius-md); background: var(--fm-raised); border: 1px solid var(--fm-border); font-size: 0.875rem; }
+.setting > span { flex: 1; min-inline-size: 0; }
+.setting small { display: block; color: var(--fm-text-2); font-size: 0.75rem; }
+.composer { --fm-nest-radius: var(--fm-radius-lg); --fm-nest-inset: 6px; display: flex; align-items: center; gap: 8px; padding: var(--fm-nest-inset); padding-inline-start: 16px; border-radius: var(--fm-nest-radius); background: var(--fm-raised); border: 1px solid var(--fm-border-strong); color: var(--fm-text-2); font-size: 0.875rem; }
+.composer span { flex: 1; min-inline-size: 0; }
+.send { display: grid; place-items: center; inline-size: 2.125rem; block-size: 2.125rem; border: 0; border-radius: var(--fm-radius-inner); background: var(--fm-accent); color: var(--fm-on-accent); cursor: pointer; }
+.send .fm-mark { inline-size: 1.125rem; block-size: 1.125rem; }
+
+/* mock sign-in card and website hero */
+.signin { display: grid; gap: 12px; justify-items: start; max-inline-size: 380px; margin-inline: auto; padding: 28px 24px; background: var(--fm-raised); border: 1px solid var(--fm-border); border-radius: var(--fm-radius-lg); }
+.signin img { block-size: 40px; inline-size: auto; }
+.signin p { margin: 0; font-size: 0.875rem; }
+.signin .btn { inline-size: 100%; }
+.hero { padding: 0; overflow: hidden; }
+.hero__nav { display: flex; align-items: center; gap: 22px; padding: 18px 28px; }
+.hero__nav img { block-size: 32px; inline-size: auto; }
+.hero__nav a:not(.btn) { color: var(--fm-text-2); text-decoration: none; font-size: 0.875rem; font-weight: 500; }
+.hero__nav .sp { margin-inline-start: auto; }
+.hero__body { padding: 48px 28px 64px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.hero__title { font-size: clamp(2.125rem, 5vw, 3.625rem); line-height: 1.04; letter-spacing: -0.03em; font-weight: 680; margin: 14px 0 16px; color: var(--fm-text); text-wrap: balance; }
+.hero__title span { color: var(--fm-accent-text); }
+.hero__body p { font-size: 1.0625rem; max-inline-size: 36em; }
+.hero__cta { display: flex; gap: 8px; flex-wrap: wrap; margin-block-start: 24px; }
+.hero__cta .btn { min-block-size: 2.75rem; padding: 0 1.25rem; font-size: 0.9375rem; }
+.hero__art { display: grid; gap: 14px; justify-items: center; justify-self: center; inline-size: 100%; max-inline-size: 320px; }
+.hero__art div { display: grid; place-items: center; aspect-ratio: 1; inline-size: 100%; border-radius: 28px; background: var(--fm-raised); border: 1px solid var(--fm-border); }
+.hero__art img { inline-size: 62%; }
+.hero__art span { font-size: 0.875rem; font-weight: 600; color: var(--fm-text-2); }
+.term { margin-block-start: 18px; display: inline-block; font: 0.8125rem var(--fm-mono); background: var(--fm-surface); border-radius: var(--fm-radius-md); padding: 10px 14px; color: var(--fm-text); }
+.old { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-block-start: 12px; }
+/* success next to the accent */
+.pairs { display: grid; gap: 12px; }
+.pairs .row { gap: 8px 16px; font-size: 0.875rem; }
+.pairs .row > span { display: inline-flex; align-items: center; gap: 6px; }
+.old figure { display: grid; gap: 6px; justify-items: center; padding: 14px; border: 1px solid var(--fm-border); border-radius: var(--fm-radius-md); background: var(--fm-raised); color-scheme: light; font-size: 0.75rem; color: var(--fm-text-2); }
+
+@media (max-width: 760px) {
+  .duo, .spec, .hero__body { grid-template-columns: minmax(0, 1fr); }
+  .pane { padding: 16px; }
+  .app, .hero { padding: 0; }
+  .app { grid-template-columns: auto minmax(0, 1fr); }
+  .side { display: none; }
+  .lead { gap: 16px; }
+  .lead .sym { inline-size: 88px; }
+  .hero__nav { padding: 14px 16px; gap: 12px; }
+  .hero__nav a:not(.btn) { display: none; }
+  .hero__nav .btn { margin-inline-start: auto; }
+  .hero__body { padding: 20px 16px 32px; }
+  .hero__art { order: -1; max-inline-size: 148px; justify-self: start; justify-items: start; }
+  .hero__art div { border-radius: 22px; }
+}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <h1>Fleetmind brand</h1>
+  <button class="btn" id="theme" type="button">Page theme: system</button>
+</div>
+<p>The logo, its icons and its motion, the typeface and the colour palette, and all of it applied to the app and to a website hero. Blocks are shown on light and on dark at the same time. Source of truth: <code>build.py</code>.</p>
+
+<h2>The logo</h2>
+<p>The mind ahead of the fleet. The chevron is the fleet, drawn in ink; the one round, coloured shape is the mind, and the fleet follows it. It comes as a symbol, a lockup with the name, app icons, a favicon and a one-colour mark.</p>
+<div class="duo" id="logo"></div>
+
+<h2>Where it lives</h2>
+<p>A browser tab over the app header, and a phone home screen. The favicon is the bare symbol, and its ink follows the colour scheme of the browser. The app icon on a home screen is the brand tile with the whole mark in white.</p>
+<div class="duo" id="places"></div>
+
+<h2 id="motion">Motion</h2>
+<div class="top">
+  <p style="margin:0">Seven moves, all built from the two parts of the mark. They are classes in <code>motion.css</code> on the inline symbol. With reduced motion switched on in the system nothing travels: loading and thinking fade in place, the rest stand still.</p>
+  <div class="row"><button class="btn" id="replay" type="button">Replay</button><button class="btn" id="pause" type="button" aria-pressed="false">Pause</button></div>
+</div>
+<div class="motion" id="moves"></div>
+
+<h2>Corners</h2>
+<p>An icon tile inside a rounded container takes the container's radius minus the gap between the two, so both corners share one centre. A tile that sits flush with the edge takes the container's radius. In CSS the container sets <code>--fm-nest-radius</code> and <code>--fm-nest-inset</code>, and the tile uses <code>--fm-radius-inner</code>.</p>
+<div class="duo" id="corners"></div>
+
+<h2>Wordmark and typeface</h2>
+<p>The typeface is Geologica: wide, round and sturdy, with a large x-height and tabular figures. It is used for the wordmark, for headlines and for interface text. In the wordmark alone the dot of the i is the mind; in a lockup the dot stays ink, so there is one accent per mark.</p>
+<div class="duo"><div class="pane lt"><img src="logos/wordmark-light.svg" alt="Fleetmind wordmark on light" style="inline-size:min(100%,320px)"></div><div class="pane dk"><img src="logos/wordmark-dark.svg" alt="Fleetmind wordmark on dark" style="inline-size:min(100%,320px)"></div></div>
+<div class="duo" id="type" style="margin-block-start:12px"></div>
+
+<h2>Palette</h2>
+<p>Pine-tinted neutrals, one teal accent, three status hues. The brand teal is <code>#0f9d8a</code>. White text on it measures 3.4:1, so fills that carry text use the next, darker step, and links a darker one still; on dark, text uses a lighter step. Status is always shown with an icon or a word, never colour alone.</p>
+<div class="card"><h3>Neutrals</h3><p><code>--fm-gray-*</code>, light to dark, all on one green-grey hue, 15° from the accent.</p><div class="ramp" id="gray"></div></div>
+<div class="card"><h3>Accent</h3><p><code>--fm-teal-*</code>. 500 is the brand colour and the mind of the logo; 600 is the fill under white text; 800 and 300 are the text steps for light and dark.</p><div class="ramp" id="accent"></div></div>
+<div class="card"><h3>Status and chart hues</h3><p>Only the steps a token uses.</p><div class="hues" id="hues"></div></div>
+<h3 style="margin-block-start:28px">Semantic tokens</h3>
+<p>The only colours components use. Each resolves for the theme it sits in.</p>
+<div class="duo" id="sem"></div>
+<h3 style="margin-block-start:28px">Success next to the accent</h3>
+<p>Green and teal are neighbours, so the success green is turned toward yellow-green and the pair is measured the way the chart colours are. On dark the green fill is also lighter than the teal one. On light the contrast rules hold both fills at one lightness, and there tritan vision cannot tell them apart by colour: the icon and the word do that work.</p>
+<div class="duo" id="near"></div>
+<h3 style="margin-block-start:28px">Chart colours</h3>
+<p><code>--fm-chart-1</code> to <code>6</code>, used in this order. Hue and lightness both change from one series to the next, so any two stay apart with full, protan, deutan and tritan colour vision. Series are also labelled.</p>
+<div class="duo" id="charts"></div>
+<div class="card"><h3>Contrast</h3>
+  <p>Measured in this browser from the rendered colours, in both themes. Text needs 4.5:1, including status text on its own tint; the focus ring, solid fills, the control outline and chart marks need 3:1 on every background, and the logo on the two it is used on. Small text is also held to APCA Lc 60, so dark reads as strongly as light.</p>
+  <p id="verdict" style="color:var(--fm-text);font-weight:600"></p>
+  <p id="lc" style="color:var(--fm-text)"></p>
+  <details><summary>Every pair</summary><div class="scroll"><table id="contrast"><thead><tr><th>Pair</th><th>Light</th><th>Dark</th><th>Needs</th></tr></thead><tbody></tbody></table></div></details></div>
+
+<h2>Applied</h2>
+<p>The logo where it will live: the rail tile and the master's avatar in the app, a settings row with a switch and a field, the send button, the sign-in card, and a website hero. The master is a circle and every machine a rounded square.</p>
+<div class="stack" id="applied"></div>
+
+<h2>Earlier rounds</h2>
+<p>Directions A to F were shown before and not chosen. They are kept for the record in <code>logos/earlier/</code>, in the colours they were shown in, and are not options.</p>
+<details><summary>Show A to F</summary><div class="old">
+  <figure><img src="logos/earlier/a-formation-symbol-light.svg" width="88" alt="">A · Formation</figure>
+  <figure><img src="logos/earlier/b-lead-symbol-light.svg" width="88" alt="">B · Lead</figure>
+  <figure><img src="logos/earlier/c-conduct-symbol-light.svg" width="88" alt="">C · Conduct</figure>
+  <figure><img src="logos/earlier/d-lobes-symbol-light.svg" width="88" alt="">D · Lobes</figure>
+  <figure><img src="logos/earlier/e-folds-symbol-light.svg" width="88" alt="">E · Folds</figure>
+  <figure><img src="logos/earlier/f-hemispheres-symbol-light.svg" width="88" alt="">F · Hemispheres</figure>
+</div></details>
+</main>
+
+<script src="preview-data.js"></script>
+<script>
+const { ramps: RAMPS, semantic: SEM, chart: CHART_NAMES, backgrounds: BGS, pairs: PAIRS, smallText: SMALL, minLc: MIN_LC, near: NEAR, minFill: MIN_FILL, inline: INLINE } = window.FM;
+const SCHEMES = [['lt', 'light', 'On light'], ['dk', 'dark', 'On dark']];
+const L = (k) => `logos/${k}.svg`;
+const sym = (way, px) => L((px <= 24 ? 'symbol-small-' : 'symbol-') + way);
+const glyph = (on = 'accent', px = 32) => `<img class="g g--${on}" src="${sym('mono', px)}" alt="">`;
+const $ = (id) => document.getElementById(id);
+const duo = (id, pane) => { $(id).innerHTML = SCHEMES.map(pane).join(''); };
+// the inline symbol that motion.css animates; `cls` picks the move
+const [MX, MY, MR] = INLINE.mind;
+const parts = `<path class="fm-ink" d="${INLINE.chevron}"/><circle class="fm-dot" cx="${MX}" cy="${MY}" r="${MR}"/>`;
+const mark = (cls = '', label = '') => `<svg class="fm-mark ${cls}" viewBox="0 0 256 256" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${parts}</svg>`;
+
+// ---------- the logo ----------
+duo('logo', ([cls, way, label]) => `
+<div class="pane ${cls}">
+  <h4>${label}</h4>
+  <div class="lead"><img class="sym" src="${L('symbol-' + way)}" alt="Fleetmind symbol, ${label.toLowerCase()}"><img class="lock" src="${L('horizontal-' + way)}" alt="Fleetmind logo with the name, ${label.toLowerCase()}"></div>
+  <div class="spec">
+    <div class="wide"><h4>App icon: brand tile, dark tile, light tile, and the brand tile under a round mask</h4><div class="row"><img class="icon" src="${L('app-icon-solid')}" width="64" alt="App icon, brand tile"><img class="icon" src="${L('app-icon-dark')}" width="64" alt="App icon, dark tile"><img class="icon" src="${L('app-icon-light')}" width="64" alt="App icon, light tile"><img class="icon icon--mask" src="${L('app-icon-maskable-solid')}" width="64" alt="Maskable app icon under a round mask"></div></div>
+    <div><h4>Favicon: 16, 24, 32 and 48 px</h4><div class="row row--end">${[16, 24, 32, 48].map((s) => `<img src="${sym(way, s)}" width="${s}" height="${s}" alt="Favicon at ${s} px">`).join('')}</div></div>
+    <div class="wide"><h4>Symbol at 96 and 64 px, then the small-size cut at 24 and 16 px</h4><div class="row row--end">${[96, 64, 24, 16].map((s) => `<img src="${sym(way, s)}" width="${s}" height="${s}" alt="">`).join('')}</div></div>
+    <div><h4>One colour, as the interface uses it</h4><div class="row"><span style="font-size:32px;line-height:0">${glyph('text')}</span><span class="av">${glyph()}</span><span class="av av--mark">${glyph('ink')}</span><span class="av av--sm av--mark">${glyph('ink', 20)}</span><span class="av av--xs">${glyph('accent', 12)}</span></div></div>
+  </div>
+</div>`);
+
+duo('places', ([cls, way, label]) => `
+<div class="pane ${cls} places">
+  <h4 style="margin:0">${label}</h4>
+  <figure class="shot">
+    <div class="tabs"><span class="tab"><img src="${sym(way, 16)}" width="16" height="16" alt="Favicon">Fleetmind · Chat<span class="x" aria-hidden="true">×</span></span></div>
+    <div class="appbar"><img src="${L('horizontal-' + way)}" alt="Fleetmind"><span class="badge badge--ok"><span class="dot"></span>3 machines online</span></div>
+    <figcaption>Browser tab and app header</figcaption>
+  </figure>
+  <figure>
+    <div class="phone">${['#3b82f6', '#f59e0b', '#8b5cf6'].map((c) => `<span class="app-ic"><i style="background:${c}"></i>App</span>`).join('')}<span class="app-ic"><img src="${L('app-icon-solid')}" alt="Fleetmind app icon">Fleetmind</span></div>
+    <figcaption>On a phone home screen</figcaption>
+  </figure>
+</div>`);
+
+// ---------- motion ----------
+const MOVES = [
+  ['Intro', 'fm-intro', 'The chevron slides in, the mind overtakes it and the name follows. Plays once and rests as the logo. For the splash screen and video openers.',
+    () => `<svg class="fm-mark fm-intro" viewBox="0 0 ${INLINE.lockupWidth} 256" role="img" aria-label="Fleetmind">${INLINE.lockup}</svg>`],
+  ['Loading', 'fm-loading', 'The mind pulses and the chevron follows it. For the app or a page while it loads.', () => mark('fm-loading', 'Loading')],
+  ['Thinking', 'fm-thinking', 'The mind circles the chevron. For the master while it thinks in the chat.', () => mark('fm-thinking', 'Thinking')],
+  ['Fleet at work', 'fm-fleet', 'Three chevrons follow the mind. For tasks running on several machines.',
+    () => `<svg class="fm-mark fm-fleet" viewBox="-120 0 376 256" role="img" aria-label="Working on several machines"><g transform="translate(-110 0)" opacity="0.25"><path class="fm-ink" d="${INLINE.chevron}"/></g><g transform="translate(-55 0)" opacity="0.55"><path class="fm-ink" d="${INLINE.chevron}"/></g><g><path class="fm-ink" d="${INLINE.chevron}"/></g><circle class="fm-dot" cx="${MX}" cy="${MY}" r="${MR}"/></svg>`],
+  ['Hover', 'fm-hover', 'The mind moves ahead and the chevron goes after it. For the logo as a link; on a touch screen, tap it.',
+    () => `<a class="fm-hover" href="#motion" aria-label="Fleetmind, home">${mark()}</a>`],
+  ['Cursor', 'fm-cursor', 'The mind blinks like a terminal cursor. For the command line and the chat field.',
+    () => `${mark('fm-cursor')}<code style="font-size:1.125rem">fleetmind setup</code>`],
+  ['Send button', 'fm-send', 'The mark is the icon of the button and nudges forward on hover and on keyboard focus.',
+    () => `<button class="btn btn--accent fm-send" type="button">${mark('fm-mark--mono')}Send to the master</button>`],
+];
+const stage = (i) => MOVES[i][3]();
+function moves() {
+  $('moves').innerHTML = MOVES.map(([name, cls, use], i) => `<section class="move"><h3>${i + 1} · ${name}</h3><p>${use}</p><div class="stage" data-i="${i}">${stage(i)}</div><code>${cls}</code></section>`).join('');
+}
+moves();
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let paused = false;
+$('replay').onclick = moves;
+$('pause').onclick = (e) => { paused = !paused; e.target.setAttribute('aria-pressed', paused); $('moves').classList.toggle('is-paused', paused); };
+// the hover move has no hover on a touch screen: a tap switches it
+$('moves').addEventListener('click', (e) => { const a = e.target.closest('a.fm-hover'); if (a) { e.preventDefault(); a.classList.toggle('is-on'); } });
+// the intro plays once; here it starts again every few seconds so it can be watched
+setInterval(() => { if (!paused && !still.matches && !document.hidden) $('moves').querySelector('[data-i="0"]').innerHTML = stage(0); }, 4500);
+
+// ---------- corners ----------
+duo('corners', ([cls, , label]) => `<div class="pane ${cls}"><h4>${label}</h4><div class="nests">
+  <figure><div class="nest"><span class="av av--mark">${glyph('ink')}</span>home-server</div><figcaption>Inset 6 px in a radius of 18 px: the tile takes 12 px.</figcaption></figure>
+  <figure><div class="nest nest--flush"><span class="av av--mark">${glyph('ink')}</span>home-server</div><figcaption>Flush with the edge: the tile takes the container's 18 px.</figcaption></figure>
+  <figure><div class="nest nest--off"><span class="av av--mark">${glyph('ink')}</span>home-server</div><figcaption><span class="fail">Not this:</span> a radius that ignores the container leaves an uneven gap in the corner.</figcaption></figure>
+</div></div>`);
+
+duo('type', ([cls, , label]) => `<div class="pane ${cls}"><h4>${label}</h4>
+  <div class="type__head">One chat. Every machine. Your rules.</div>
+  <p>The master acknowledges within seconds, opens a thread and starts a worker on the machine that fits. You keep chatting while the work runs.</p>
+  <div class="weights"><span style="font-weight:400">Regular 400</span><span style="font-weight:500">Medium 500</span><span style="font-weight:600">Semibold 600</span><span style="font-weight:700">Bold 700</span></div>
+  <div class="scroll" style="margin-block-start:10px"><table><thead><tr><th>Node</th><th>Workers</th><th>Memory</th><th>Last seen</th></tr></thead><tbody>
+  <tr><td>home-server</td><td class="num">2</td><td class="num">86 %</td><td class="num">11:04:27</td></tr>
+  <tr><td>laptop</td><td class="num">0</td><td class="num">41 %</td><td class="num">10:58:03</td></tr></tbody></table></div>
+  <p style="margin:10px 0 0">Codes and commands are set in the system monospace: <code>fleetmind setup</code></p></div>`);
+
+// ---------- palette ----------
+// Names come from build.py through preview-data.js; every value is read from the rendered CSS, so the page cannot drift from palette.css.
+const probes = Object.fromEntries(SCHEMES.map(([cls]) => { const p = document.createElement('i'); p.className = cls; p.hidden = true; document.body.append(p); return [cls, p]; }));
+const rgb = (cls, token) => { probes[cls].style.color = `var(--fm-${token})`; return getComputedStyle(probes[cls]).color.match(/[\d.]+/g).slice(0, 3).map(Number); };
+const hex = (c) => '#' + c.map((x) => Math.round(x).toString(16).padStart(2, '0')).join('');
+const lum = (c) => { const [r, g, b] = c.map((x) => (x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+// APCA-W3 0.0.98G lightness contrast, as a magnitude
+const apcaY = (c) => { const v = [0.2126729, 0.7151522, 0.0721750].reduce((s, k, i) => s + k * (c[i] / 255) ** 2.4, 0); return v < 0.022 ? v + (0.022 - v) ** 1.414 : v; };
+const apca = (t, b) => { const yt = apcaY(t), yb = apcaY(b), s = yb > yt ? (yb ** 0.56 - yt ** 0.57) * 1.14 : (yb ** 0.65 - yt ** 0.62) * 1.14; return Math.abs(s) < 0.1 ? 0 : (Math.abs(s) - 0.027) * 100; };
+const over = (fg, bg, a) => fg.map((x, i) => Math.round(a * x + (1 - a) * bg[i]));
+const sw = (token, label, sub) => `<div class="sw"><i style="background:var(--fm-${token})"></i><span>${label}<small>${sub}</small></span></div>`;
+const ramp = (name) => RAMPS[name].map((k) => sw(`${name}-${k}`, k, hex(rgb('lt', `${name}-${k}`)))).join('');
+const [NEUTRAL, ACCENT, ...OTHER] = Object.keys(RAMPS);
+
+$('gray').innerHTML = ramp(NEUTRAL);
+$('accent').innerHTML = ramp(ACCENT);
+$('hues').innerHTML = OTHER.map((n) => `<div><h4>${n}</h4><div class="ramp" style="grid-template-columns:repeat(4,minmax(0,1fr))">${ramp(n)}</div></div>`).join('');
+duo('sem', ([cls, , label]) => `<div class="pane ${cls}"><h4>${label}</h4><div class="sem">${SEM.map((t) => sw(t, t, hex(rgb(cls, t)))).join('')}</div></div>`);
+duo('near', ([cls, way, label]) => `<div class="pane ${cls} pairs"><h4 style="margin:0">${label}</h4>
+  <div class="row"><span><span class="dot dot--info"></span>Running</span><span><span class="dot"></span>Online</span><span><span class="count">2</span>Unread</span><span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Sample switch, on"></button>On</span></div>
+  <div class="row"><span class="badge badge--info">↻ Running</span><span class="badge badge--ok">✓ Done</span><a class="link" href="#near">Open the thread</a><span style="color:var(--fm-success);font-weight:600">✓ Passed</span></div>
+  <div class="scroll"><table><thead><tr><th>Distance, success to accent</th><th>Full</th><th>Protan</th><th>Deutan</th><th>Tritan</th></tr></thead><tbody>
+  ${['Fills', 'Text'].map((name, i) => `<tr><td>${name}</td>${['full', 'protan', 'deutan', 'tritan'].map((v) => `<td class="num">${NEAR[way][i][v].toFixed(1)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p style="margin:0;font-size:0.8125rem">OKLab distance × 100, from <code>build.py</code>. The fills must reach ${MIN_FILL} with full, protan and deutan vision.</p></div>`);
+duo('charts', ([cls, , label]) => `<div class="pane ${cls}"><h4>${label}</h4>
+  <div class="chart" role="img" aria-label="Six sample bars, one per chart colour">${[62, 88, 45, 100, 70, 54].map((h, i) => `<div style="block-size:${h}%;background:var(--fm-chart-${i + 1})"></div>`).join('')}</div>
+  <div class="legend">${CHART_NAMES.map((n, i) => `<span><i style="background:var(--fm-chart-${i + 1})"></i>${i + 1} ${n}</span>`).join('')}</div></div>`);
+
+let fails = 0, lowest = null;
+$('contrast').querySelector('tbody').innerHTML = PAIRS.map(([f, b, need, tint]) => `<tr><td>${f} on ${tint ? 'its tint over ' : ''}${b}</td>${SCHEMES.map(([cls, way]) => {
+  const fg = rgb(cls, f), bg = tint ? over(fg, rgb(cls, b), tint) : rgb(cls, b), r = ratio(fg, bg);
+  if (r < need) fails++;
+  if (need === 4.5 && (!lowest || r < lowest[0])) lowest = [r, `${f} on ${tint ? 'its tint over ' : ''}${b}`, way];
+  return `<td class="num"><span class="aa ${cls}" style="color:var(--fm-${f});background:${tint ? hex(bg) : `var(--fm-${b})`}">Aa</span>${r.toFixed(2)}:1 ${r >= need ? '✓' : '<span class="fail">✕ fail</span>'}</td>`;
+}).join('')}<td class="num">${need}:1</td></tr>`).join('');
+$('verdict').innerHTML = `${PAIRS.length * 2} pairs measured, ${fails ? `<span class="fail">${fails} below target</span>` : 'none below target'}. Lowest text pair: ${lowest[1]} (${lowest[2]}) at ${lowest[0].toFixed(2)}:1.`;
+$('lc').innerHTML = 'Small text, weakest pair by APCA: ' + SCHEMES.map(([cls, way]) => {
+  const w = SMALL.flatMap((t) => BGS.map((b) => [apca(rgb(cls, t), rgb(cls, b)), t, b])).sort((p, q) => p[0] - q[0])[0];
+  return `${way} Lc ${w[0].toFixed(0)} (${w[1]} on ${w[2]})${w[0] < MIN_LC ? ' <span class="fail">✕ below ' + MIN_LC + '</span>' : ''}`;
+}).join(', ') + `. Floor: Lc ${MIN_LC}.`;
+
+// ---------- applied ----------
+const IC = {  // the rail icons of the web UI mockups
+  Chat: '<path d="M4 4.5h12A1.5 1.5 0 0 1 17.5 6v6.5A1.5 1.5 0 0 1 16 14H9l-3.5 3v-3H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5Z"/>',
+  Projects: '<path d="M2.5 6A1.5 1.5 0 0 1 4 4.5h3.2l1.6 2H16A1.5 1.5 0 0 1 17.5 8v6.5A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5Z"/>',
+  Fleet: '<rect x="7" y="2.5" width="6" height="4.5" rx="1.2"/><rect x="2" y="13" width="6" height="4.5" rx="1.2"/><rect x="12" y="13" width="6" height="4.5" rx="1.2"/><path d="M10 7v3M5 13v-1.5A1.5 1.5 0 0 1 6.5 10h7a1.5 1.5 0 0 1 1.5 1.5V13"/>',
+  Artifacts: '<path d="M3 6.5 10 3l7 3.5v7L10 17l-7-3.5Z"/><path d="M3 6.5 10 10l7-3.5M10 10v7"/>',
+  Audit: '<rect x="4" y="3" width="12" height="14" rx="1.5"/><path d="M7 7.5h6M7 10.5h6M7 13.5h3.5"/>',
+};
+const app = ([cls, , label]) => `
+<div class="pane app ${cls}" aria-label="App shell, ${label.toLowerCase()}">
+  <nav class="rail" aria-label="Sections"><span class="av av--sm av--mark">${glyph('ink', 20)}</span>
+    ${Object.entries(IC).map(([name, path], i) => `<a class="rail__item" href="#"${i ? '' : ' aria-current="page"'}><span class="rail__ic"><svg viewBox="0 0 20 20" aria-hidden="true">${path}</svg></span>${name}</a>`).join('')}</nav>
+  <div class="side">
+    <div class="side__row is-on"><span class="av">${glyph()}</span><span class="side__b"><b>Master</b><small>Main chat</small></span><span class="count">2</span></div>
+    <div class="side__row"><span class="av av--node">HS</span><span class="side__b"><b>home-server</b><small><span class="dot"></span>Online, 2 workers</small></span></div>
+    <div class="side__row"><span class="av av--node">LT</span><span class="side__b"><b>laptop</b><small><span class="dot dot--warn"></span>Waiting on you</small></span></div>
+    <input class="input" type="search" placeholder="Search chats" aria-label="Search chats">
+  </div>
+  <div class="chat">
+    <div class="chat__head"><span class="av av--xs">${glyph('accent', 12)}</span><b>Master</b><span class="muted">4 nodes online</span></div>
+    <div class="msg msg--me">Run the test suite for <code>billing-api</code> on the home server and tell me what fails.</div>
+    <div class="msg">Started a worker on <b>home-server</b>. 212 passed, 3 failed in <code>invoice_test</code>. Want a fix branch?</div>
+    <div class="row" style="gap:6px"><span class="badge badge--ok">✓ Done</span><span class="badge badge--warn">! Waiting on you</span><span class="badge badge--bad">✕ Failed</span><span class="badge badge--info">↻ Running</span></div>
+    <div class="meter"><span>home-server memory</span><span class="meter__track"><i></i></span><b>! High, 86 %</b></div>
+    <div class="setting"><span><b>Continuous mode</b><small>The master keeps working through the queue.</small></span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Continuous mode"></button></div>
+    <div class="setting"><span><b>Approvals outside the rules</b><small>Off: ask every time.</small></span><button class="switch" type="button" role="switch" aria-checked="false" aria-label="Approvals outside the rules"></button></div>
+    <div class="row" style="gap:6px"><a class="btn btn--primary" href="#">Open fix branch</a><a class="btn" href="#">Not now</a></div>
+    <div class="composer"><span>Message the master</span><button class="send fm-send" type="button" aria-label="Send">${mark('fm-mark--mono')}</button></div>
+  </div>
+</div>`;
+const signin = ([cls, way, label]) => `
+<div class="pane ${cls}" aria-label="Sign-in card, ${label.toLowerCase()}">
+  <div class="signin"><img src="${L('horizontal-' + way)}" alt="Fleetmind">
+    <p>Sign in with the one-time code from <code>fleetmind web</code>.</p>
+    <input class="input" placeholder="One-time code" aria-label="One-time code">
+    <a class="btn btn--primary" href="#">Sign in</a>
+    <a class="link" href="#" style="font-size:0.8125rem">Where do I find the code?</a></div>
+</div>`;
+const hero = ([cls, way, label]) => `
+<div class="pane hero ${cls}" aria-label="Website hero, ${label.toLowerCase()}">
+  <div class="hero__nav"><img src="${L('horizontal-' + way)}" alt="Fleetmind"><a class="sp" href="#">Docs</a><a href="#">Security</a><a href="#">GitHub</a><a class="btn btn--primary" href="#">Get started</a></div>
+  <div class="hero__body">
+    <div>
+      <span class="badge badge--info">Open source, early</span>
+      <div class="hero__title">One chat. Every machine. <span>Your rules.</span></div>
+      <p>An open-source conductor for AI coding agents: one chat that runs work on every machine you own, each machine under its own rules and its own accounts.</p>
+      <div class="hero__cta"><a class="btn btn--primary" href="#">Get started</a><a class="btn" href="#">Read the docs</a></div>
+      <div class="term">$ fleetmind setup</div>
+    </div>
+    <div class="hero__art"><div><img src="${L('symbol-' + way)}" alt=""></div><span>One mind for your fleet.</span></div>
+  </div>
+</div>`;
+$('applied').innerHTML = SCHEMES.map(app).join('') + `<div class="duo">${SCHEMES.map(signin).join('')}</div>` + SCHEMES.map(hero).join('');
+
+// ---------- page theme ----------
+const btn = $('theme'), root = document.documentElement;
+const set = (t) => { if (t) root.dataset.theme = t; else delete root.dataset.theme; btn.textContent = `Page theme: ${t || 'system'}`; };
+btn.onclick = () => set({ undefined: 'light', light: 'dark', dark: undefined }[root.dataset.theme]);
+const fromHash = () => set(['light', 'dark'].includes(location.hash.slice(1)) ? location.hash.slice(1) : root.dataset.theme);
+addEventListener('hashchange', fromHash); fromHash();
+</script>
+</body>
+</html>

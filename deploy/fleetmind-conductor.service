@@ -1,0 +1,56 @@
+# systemd unit for the Fleetmind conductor, for an install without Docker.
+#
+# Layout it expects (the same as the Docker image):
+#   /opt/fleetmind/apps/conductor/dist/fleetmind.mjs   conductor bundle
+#   /opt/fleetmind/apps/conductor/migrations/          database migrations
+#   /opt/fleetmind/apps/node/dist/fleetmind-node.mjs   node agent bundle, served to new nodes
+#   /opt/fleetmind/scripts/install-node.sh             install script, served to new nodes
+#   /opt/fleetmind/node_modules/better-sqlite3/        native SQLite module
+# A built checkout of the repository (pnpm install && pnpm build) has this layout too.
+#
+# Setup, once:
+#   useradd --system --home-dir /var/lib/fleetmind --shell /usr/sbin/nologin fleetmind
+#   install -d -o fleetmind -g fleetmind -m 0700 /var/lib/fleetmind
+#   sudo -u fleetmind FLEETMIND_CONFIG=/var/lib/fleetmind/config.yaml \
+#     node /opt/fleetmind/apps/conductor/dist/fleetmind.mjs setup --data-dir /var/lib/fleetmind
+#   cp fleetmind-conductor.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now fleetmind-conductor
+# Admin commands then run as that user, for example:
+#   sudo -u fleetmind FLEETMIND_CONFIG=/var/lib/fleetmind/config.yaml \
+#     node /opt/fleetmind/apps/conductor/dist/fleetmind.mjs node add laptop
+
+[Unit]
+Description=Fleetmind conductor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fleetmind
+Group=fleetmind
+Environment=HOME=/var/lib/fleetmind
+Environment=FLEETMIND_CONFIG=/var/lib/fleetmind/config.yaml
+Environment=FLEETMIND_CONDUCTOR_DATA_DIR=/var/lib/fleetmind
+# Optional: the vault master key from a file only root can read, instead of a key file in
+# the data directory. See vault.masterKeyFile and vault.masterKeyCommand in the config.
+ExecStart=/usr/bin/node /opt/fleetmind/apps/conductor/dist/fleetmind.mjs serve
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+LimitCORE=0
+# The conductor only needs its data directory; the rest of the system is read-only to it.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/fleetmind
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

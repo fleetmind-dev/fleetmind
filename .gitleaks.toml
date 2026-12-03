@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+# The test suite proves that secrets are masked by planting fake ones and looking for them in
+# logs, events and files. Every such value contains the word "canary". Nothing else is exempt.
+[allowlist]
+description = "Fake secrets of the redaction tests"
+regexTarget = "secret"
+regexes = ['''canary''']

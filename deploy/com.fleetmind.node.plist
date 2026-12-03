@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  launchd agent for the Fleetmind node agent on macOS.
+
+  The install script writes this same file with the paths of the machine, so you only need
+  this copy to install by hand. launchd does not expand ~ or $HOME: replace HOME_DIR with
+  your home directory and /usr/local/bin/node with the output of `command -v node`, then:
+    cp com.fleetmind.node.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.fleetmind.node.plist
+  Over SSH without a desktop login, use the domain user/$(id -u) instead of gui/$(id -u).
+  To stop it: launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.fleetmind.node.plist
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.fleetmind.node</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/node</string>
+    <string>HOME_DIR/.fleetmind/fleetmind-node.mjs</string>
+    <string>run</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>FLEETMIND_NODE_DIR</key>
+    <string>HOME_DIR/.fleetmind/node</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <!-- Restart after a crash, not after a clean stop. -->
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <key>ThrottleInterval</key>
+  <integer>5</integer>
+  <!-- 0077: keys and state stay private to the user. -->
+  <key>Umask</key>
+  <integer>63</integer>
+  <key>StandardOutPath</key>
+  <string>HOME_DIR/.fleetmind/node.log</string>
+  <key>StandardErrorPath</key>
+  <string>HOME_DIR/.fleetmind/node.log</string>
+</dict>
+</plist>

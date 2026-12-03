@@ -1,0 +1,32 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+.turbo/
+# secrets and local state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.token
+*credentials*.json
+auth.json
+oauth_creds.json
+config.yaml
+config.local.*
+*.sqlite
+*.sqlite-*
+*.db
+secrets/
+.claude/
+.playwright-mcp/
+*.tsbuildinfo
+
+# python
+__pycache__/

@@ -1,0 +1,33 @@
+{
+  "name": "@fleetmind/conductor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "bin": {
+    "fleetmind": "./dist/fleetmind.mjs"
+  },
+  "files": [
+    "dist",
+    "migrations",
+    "web"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/bundle.mjs conductor"
+  },
+  "dependencies": {
+    "@fleetmind/adapter-claude-code": "workspace:*",
+    "@fleetmind/adapter-sdk": "workspace:*",
+    "@fleetmind/core": "workspace:*",
+    "@fleetmind/protocol": "workspace:*",
+    "better-sqlite3": "13.2.0",
+    "grammy": "1.48.0",
+    "ws": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@fleetmind/node": "workspace:*",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/ws": "8.18.2"
+  }
+}

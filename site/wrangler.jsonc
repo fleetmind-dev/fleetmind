@@ -1,0 +1,12 @@
+// The public website: static files only, served by Cloudflare Workers on the project domain.
+// Deployed by .github/workflows/site.yml when site/ changes on main.
+{
+  "name": "fleetmind-site",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "." },
+  "routes": [
+    { "pattern": "fleetmind.dev", "custom_domain": true },
+    { "pattern": "www.fleetmind.dev", "custom_domain": true }
+  ],
+  "workers_dev": false
+}

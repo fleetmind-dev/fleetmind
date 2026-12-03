@@ -1,0 +1,39 @@
+# systemd unit for the Fleetmind node agent.
+#
+# The install script writes this same unit with the paths of the machine, so you only need
+# this copy to install by hand. As a user unit:
+#   cp fleetmind-node.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now fleetmind-node
+#   loginctl enable-linger "$USER"    # keep it running after you log out
+# As a system unit: copy it to /etc/systemd/system/, add User= and Group= for the account
+# the workers should run as, replace %h with that account's home, and set
+# WantedBy=multi-user.target.
+#
+# Hardening is deliberately light. The agent opens no listening socket, but its workers are
+# ordinary programs (a coding CLI, git, test suites) that need the user's normal view of the
+# filesystem, their own sandbox (bubblewrap, which may be setuid) and systemd-run --user
+# scopes for memory limits. Namespace options such as ProtectSystem, ProtectHome, PrivateTmp
+# or NoNewPrivileges would break them, and many do not work in user units at all. The
+# boundary is the node policy and the per-worker sandbox, enforced by the agent.
+
+[Unit]
+Description=Fleetmind node agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=FLEETMIND_NODE_DIR=%h/.fleetmind/node
+# Use the absolute path of Node.js 22 or newer: `command -v node`.
+ExecStart=/usr/bin/node %h/.fleetmind/fleetmind-node.mjs run
+Restart=on-failure
+RestartSec=5
+# The agent ends its workers itself on SIGTERM; anything left is killed after the timeout.
+KillMode=mixed
+TimeoutStopSec=30
+# Keys and state stay private to the user; no core dumps with keys in them.
+UMask=0077
+LimitCORE=0
+
+[Install]
+WantedBy=default.target

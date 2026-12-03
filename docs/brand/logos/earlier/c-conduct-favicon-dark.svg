@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Fleetmind"><title>Fleetmind</title>
+<rect width="256" height="256" rx="56" fill="#131314"/>
+<g transform="translate(3.20 8.00) scale(0.9600)"><path d="M32 214a14 14 0 0 0 28 0V84a26 26 0 0 1 26-26a14 14 0 0 0 0-28a54 54 0 0 0-54 54zM24 132h116a14 14 0 0 0 0-28H24a14 14 0 0 0 0 28zM94 214a14 14 0 0 0 28 0v-64a18 18 0 0 1 36 0v64a14 14 0 0 0 28 0v-64a18 18 0 0 1 36 0v64a14 14 0 0 0 28 0v-64A46 46 0 0 0 172 116.95A46 46 0 0 0 94 150z" fill="#f2f2f3"/>
+<circle cx="144" cy="44" r="22" fill="#5b91f5"/></g>
+</svg>

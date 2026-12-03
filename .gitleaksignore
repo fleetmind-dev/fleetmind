@@ -1,0 +1,2 @@
+# Fake values in tests that a rule mistakes for a key. Each line is one finding in history.
+e7af4504b3b79802e6a12aa5ee926de7d14483f0:apps/conductor/test/signin.test.ts:generic-api-key:236

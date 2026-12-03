@@ -1,0 +1,44 @@
+# Fleetmind conductor with Docker Compose.
+#
+# First run (interactive questions; the bot token goes to the vault in the volume):
+#   docker compose run --rm conductor setup
+# Then:
+#   docker compose up -d
+#   docker compose exec conductor fleetmind pair            # pair your chat
+#   docker compose exec conductor fleetmind node add laptop # enrol a machine
+#
+# Nodes must reach the conductor over HTTPS. Put a TLS front (a reverse proxy or a tunnel) in
+# front of port 8787 and give its address as the public URL during setup.
+#
+# No secrets in this file. Put them in a `.env` file next to it (kept out of git) or in the
+# environment of the shell that runs `docker compose`.
+
+services:
+  conductor:
+    build: .
+    image: fleetmind-conductor
+    restart: unless-stopped
+    ports:
+      # Local only: the TLS front on this host forwards to it.
+      - "127.0.0.1:8787:8787"
+      # The web page (when setup turned it on), on this host only; see docs/INSTALL.md.
+      - "127.0.0.1:8788:8788"
+    volumes:
+      - fleetmind-data:/data
+    environment:
+      # Set by the image: FLEETMIND_CONFIG=/data/config.yaml, FLEETMIND_CONDUCTOR_DATA_DIR=/data,
+      # FLEETMIND_CONDUCTOR_LISTEN=0.0.0.0:8787, FLEETMIND_WEB_BIND=0.0.0.0:8788.
+      #
+      # Optional, uncomment to use:
+      # Vault master key (32 bytes, base64). Without it, a key file is created in the volume;
+      # then a copy of the volume holds both the vault and its key.
+      # FLEETMIND_VAULT_KEY: ${FLEETMIND_VAULT_KEY}
+      # Telegram bot token, read at setup and stored in the vault. Leave it unset afterwards.
+      # FLEETMIND_TELEGRAM_BOT_TOKEN: ${FLEETMIND_TELEGRAM_BOT_TOKEN}
+      # Any configuration key can be overridden as FLEETMIND_<SECTION>_<KEY>, for example:
+      # FLEETMIND_CONDUCTOR_PUBLIC_URL: https://conductor.example.com
+      # FLEETMIND_LOG_LEVEL: debug
+      NODE_ENV: production
+
+volumes:
+  fleetmind-data:

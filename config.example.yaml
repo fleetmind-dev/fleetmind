@@ -1,0 +1,119 @@
+# Example configuration. Copy to config.yaml (ignored by git).
+# Every value can be overridden by an environment variable FLEETMIND_<SECTION>_<KEY>,
+# for example FLEETMIND_CONDUCTOR_PUBLIC_URL or FLEETMIND_APPROVALS_MODE.
+# Secrets never go in this file: use env vars, the vault, or a file path.
+
+conductor:
+  # Public HTTPS endpoint nodes dial out to (any TLS front works).
+  publicUrl: "https://fleetmind.example.com"
+  listen: "127.0.0.1:8787"
+  dataDir: "./data"
+
+chat:
+  telegram:
+    enabled: true
+    botTokenEnv: "FLEETMIND_TELEGRAM_BOT_TOKEN" # name of the env var holding the token
+    # The operator pairs their chat with a one-time code; no chat id is stored in this file.
+  ackSeconds: 5              # the operator hears back within this time, with or without the master
+  triageTimeoutSeconds: 20   # past it, the message is handled in a thread anyway
+  triageConcurrency: 2
+  masterHeartbeatSeconds: 30 # a master silent for this long is replaced
+  progressSeconds: 60        # at most one progress message per thread in this time
+  defaultTarget: master      # what a new web chat talks to: master | node:<label>
+  language: en               # language the master and workers reply to you in, e.g. pt-BR
+
+output:
+  language: en               # language of what workers produce: code, comments, commits, docs
+
+ui:
+  language: en               # interface language: en, pt-BR or es
+
+approvals:
+  mode: "off" # off | chat | cli  (secret and scope approvals; optional, chosen at install)
+  grantTtl: 1h # how long an approved grant lasts
+
+web:
+  statusPage: true
+  bind: "127.0.0.1:8788"
+  # publicUrl: "https://fleetmind.example.com"   # where your browser reaches the page (proxy)
+  linkTtlMinutes: 15         # lifetime of a one-time sign-in link
+  # An access proxy in front of the page can vouch for you, so no link is needed:
+  # trustedProxyAuth:
+  #   mode: cloudflare-access
+  #   teamDomain: "example.cloudflareaccess.com"
+  #   audience: "<application audience tag>"
+  # operatorEmail: "operator@example.com"
+
+vault:
+  provider: "file" # file | env | command
+  masterKeyEnv: "FLEETMIND_VAULT_KEY"
+  # masterKeyFile: "./data/vault.key"                           # alternative: key file, mode 0600
+  # masterKeyCommand: "secret-tool lookup service fleetmind"    # alternative: OS keyring
+
+accounts:
+  # vault-token mode keeps a subscription token (encrypted) in the conductor and hands it to
+  # allowed nodes. Your own accounts only, on your own machines. node-login and API keys are
+  # the recommended modes; see docs/SECURITY-MODEL.md.
+  allowVaultToken: false
+
+placement:
+  defaultMinFreeMemMB: 1024
+  weightMem: 0.5
+  weightLoad: 0.3
+  weightPreference: 0.2
+
+master:
+  account: "" # account that powers the master; empty = command layer only
+  adapter: "claude-code"
+  model: "" # first-start model; change it later from the chat header, /model or Settings; empty = the account's default
+  effort: "" # first-start effort; empty = the account's default
+
+workers:
+  defaultTtlSeconds: 3600
+  maxTtlSeconds: 86400
+  cpuSeconds: 0 # CPU time per task process, 0 = no limit
+  memoryMB: 0 # memory per worker, enforced where the node has systemd user scopes; 0 = no limit
+
+notifications:
+  level: results       # what threads send to the chat: all | progress | results | blockers
+  # quietHours: "22:00-07:00"   # only blockers are sent then; the rest waits
+
+limits:
+  maxWorkers: 2                # workers per node; the node policy caps it
+  maxConcurrentPerAccount: 1   # workers per account; the account's own limit caps it
+  # minFreeMemMB: 1024         # free memory a node needs before a spawn (default: per adapter)
+  # usageSoftCap: 40           # tasks an account may run in 24 h before you are told
+  # usageHardCap: 60           # ... and before new workers are refused
+
+artifacts:
+  default: stay        # stay | home:<node>
+  retention: keep      # keep | ttl:<duration> | job+<duration>
+
+# git:
+#   identity: "Dev Example <dev@example.com>"   # who workers commit as
+
+attribution:
+  omitAi: true         # nothing published under your name says an AI tool made it
+  allowBranded: []     # services where you accept a route that labels what it writes
+  allowTerms: []       # words a project may use although the check would match them
+
+context:
+  packTokens: 4000     # size of the context a worker gets at start, roughly in tokens
+  mapping: []          # label notes of a store that has no labels, first match wins:
+  #  - { folder: "projects/billing-api", classification: work }
+  #  - { tag: personal, classification: personal }
+
+continuous:
+  enabled: false       # loops: one worker after another, with no message in between
+  maxLoopWorkers: 1    # loop workers per node; the node policy caps it
+  reportAt: "21:00"    # daily report, local time of the conductor
+  # budget:            # applies to every loop that does not set its own
+  #   tasksPerDay: 20
+  #   hours: { from: "08:00", to: "20:00" }
+
+adapters:
+  claudeCode:
+    command: ["claude"] # the Claude Code CLI on the conductor host, used by the master
+
+log:
+  level: "info" # debug | info | warn | error | silent

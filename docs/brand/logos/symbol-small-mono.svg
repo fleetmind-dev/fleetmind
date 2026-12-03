@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Fleetmind"><title>Fleetmind</title>
+<path class="fm-ink" d="M90.06 128L23.03 195.03A24 24 0 1 0 56.97 228.97L140.97 144.97A24 24 0 0 0 140.97 111.03L56.97 27.03A24 24 0 1 0 23.03 60.97L90.06 128Z" fill="currentColor"/>
+<circle class="fm-dot" cx="216" cy="128" r="34" fill="currentColor"/>
+</svg>
