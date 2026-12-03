@@ -46,6 +46,8 @@ async function start(
       ...extra,
     },
     env: { FLEETMIND_TELEGRAM_BOT_TOKEN: TOKEN },
+    // The answer, not the receipt, comes first, also when transcribing is slow.
+    chatTiming: { ackMs: 5000 },
   })
   mock.pushMessage({
     chatId: OPERATOR,

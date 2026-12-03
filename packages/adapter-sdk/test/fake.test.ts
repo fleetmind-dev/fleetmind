@@ -127,15 +127,20 @@ describe('process helper', () => {
 
   it('ends when the process exits even if a detached descendant holds its output', async () => {
     const started = Date.now()
-    const running = run(['/bin/sh', '-c', 'setsid sleep 30 & echo $!'], {
+    // A descendant in its own session (Node's detached is setsid), which macOS has no command for.
+    const detach = `const c = require('node:child_process').spawn('sleep', ['30'], { detached: true, stdio: ['ignore', 'inherit', 'inherit'] }); console.log(c.pid); c.unref()`
+    const running = run([process.execPath, '-e', detach], {
       cwd: tmpdir(),
       env: { PATH: process.env.PATH ?? '' },
     })
     const lines: string[] = []
     for await (const line of running.lines) lines.push(line)
     expect(await running.exit).toEqual({ code: 0, signal: null })
-    process.kill(Number(lines[0]), 'SIGKILL')
     expect(lines).toHaveLength(1)
+    const pid = Number(lines[0])
+    // Never kill(0) or a negative pid: that is this test's own process group.
+    if (!Number.isInteger(pid) || pid <= 1) throw new Error(`not a pid: ${lines[0]}`)
+    process.kill(pid, 'SIGKILL')
     expect(Date.now() - started).toBeLessThan(10_000)
   })
 

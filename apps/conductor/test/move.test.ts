@@ -423,8 +423,9 @@ else if (args[0] === 'transfer-receive') {
   it('a start whose answer is lost does not roll back under the new conductor', async () => {
     // The target starts the conductor, but only after the old one stopped waiting for it.
     const { h, target, state } = await setup(undefined, {
-      receiveTimeoutMs: 1500,
-      startDelayMs: 3000,
+      // Long enough for a slow machine to verify the copy; the start comes after it.
+      receiveTimeoutMs: 6000,
+      startDelayMs: 9000,
     })
     const port = await freePort()
     const answer = await h.conductor.commands.run(

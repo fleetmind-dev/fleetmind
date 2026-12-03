@@ -467,7 +467,8 @@ export class Harness {
   async close(): Promise<void> {
     await Promise.all(this.nodes.map((node) => node.agent.stop()))
     await this.conductor.stop().catch(() => {})
-    rmSync(this.dir, { recursive: true, force: true })
+    // A node may still be removing a worker directory as it stops.
+    rmSync(this.dir, { recursive: true, force: true, maxRetries: 5 })
   }
 }
 

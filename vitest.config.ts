@@ -1,5 +1,5 @@
 import { mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { platform, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
@@ -7,7 +7,10 @@ import { defineConfig } from 'vitest/config'
 const root = fileURLToPath(new URL('.', import.meta.url))
 
 // Every temporary file of a run goes under one directory that the global setup removes at the end.
-process.env.FLEETMIND_TEST_TMP ??= mkdtempSync(join(tmpdir(), 'fleetmind-vitest-'))
+// On macOS the per-user temporary directory (/var/folders/...) is long enough that a socket in a
+// test's data directory passes the 104-byte limit of a Unix socket path, so use /tmp there.
+const base = platform() === 'darwin' ? '/tmp' : tmpdir()
+process.env.FLEETMIND_TEST_TMP ??= mkdtempSync(join(base, 'fleetmind-vitest-'))
 const runTmp = process.env.FLEETMIND_TEST_TMP
 process.env.TMPDIR = runTmp
 

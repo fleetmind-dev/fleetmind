@@ -34,6 +34,6 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm lint
           pnpm typecheck
-          pnpm test
+          node scripts/own-group.mjs pnpm test
           pnpm build
           pnpm audit --prod

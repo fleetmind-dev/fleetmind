@@ -132,7 +132,7 @@ describe('scheduled tasks (acceptance 37)', () => {
   })
 
   it('a failed run waits for the next attempt, and the task gives up after its last one', async () => {
-    await start()
+    const { home } = await start()
     call('tasks_schedule', {
       title: 'Fragile',
       prompt: '!fail the sheet is locked',
@@ -145,6 +145,11 @@ describe('scheduled tasks (acceptance 37)', () => {
     // A failed run is not retried before its hour, even though the node is free.
     h.conductor.scheduled.tick()
     expect(attempts()).toHaveLength(1)
+    // The failed worker has ended for the conductor, or a slow machine still counts it at the retry.
+    await waitFor(
+      () => h.conductor.store.activeWorkers({ nodeId: home.id }).length === 0,
+      'the node to be free',
+    )
     h.advance(HOUR)
     await waitFor(() => task()?.state === 'failed', 'the task to give up')
     expect(attempts().map((a) => a.outcome)).toEqual(['failed', 'failed'])

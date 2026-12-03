@@ -296,8 +296,10 @@ exit 0
         await waitFor(() => !h.conductor.hub.isOnline(nodeId), 'the agent to stop', 10_000)
       } finally {
         if (existsSync(env.FAKE_PID)) {
+          const pid = Number(readFileSync(env.FAKE_PID, 'utf8'))
+          // An empty file reads as 0, and kill(0) would hit this test's own process group.
           try {
-            process.kill(Number(readFileSync(env.FAKE_PID, 'utf8')), 'SIGKILL')
+            if (Number.isInteger(pid) && pid > 1) process.kill(pid, 'SIGKILL')
           } catch {
             // already gone
           }

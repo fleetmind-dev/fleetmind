@@ -531,7 +531,7 @@ describe('artifacts (acceptance 14)', () => {
         workerId: row.worker_id,
         accountId: row.account_id,
       } as never)
-      expect(answer).toMatchObject({ ok: true, data: { committed: false } })
+      expect(answer, JSON.stringify(answer)).toMatchObject({ ok: true, data: { committed: false } })
     })
 
     it('detects a corrupted chunk and has it sent again', async () => {

@@ -475,6 +475,10 @@ describe('nothing widens its own access (acceptance 8)', () => {
     const run = spawned(
       conductor.workers.spawn({
         prompt: `!hash GH_TOKEN\n${request('secret', 'GH_TOKEN')}\n!sleep 60000`,
+        // Still running when the grant runs out: the grant restarts it with a shorter task, and
+        // on a slow machine that task could end first. Outlives the hour the test skips, too.
+        keep: true,
+        ttlSeconds: 3 * 3600,
         spawnedBy: 'master',
       }),
     )
@@ -526,7 +530,9 @@ describe('nothing widens its own access (acceptance 8)', () => {
     expect(conductor.store.activeGrants()).toEqual([])
     const scope = conductor.engine.scopeOf(worker)
     expect(scope.secrets).not.toContain('GH_TOKEN')
+    expect(worker.state).toBe('running')
     await expect(conductor.vault.release(worker, 'GH_TOKEN', scope)).rejects.toThrow(/not_in_scope/)
+    expect(conductor.workers.stop(run.workerId, 'kill', 'test')).toBe(true)
     await ended(run.workerId)
     expect(audit('access.granted')).toHaveLength(1)
   })

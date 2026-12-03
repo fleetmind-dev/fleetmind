@@ -440,7 +440,8 @@ describe('usage limits (acceptance 16b)', () => {
     await start()
     await h.allow(node, 'personal-account', loopPolicy())
     // The scripted agent reports a limit until this moment of real time, and works after it.
-    const resetAt = Date.now() + 1500
+    // Far enough ahead that a slow machine still starts the worker well before it.
+    const resetAt = Date.now() + 3000
     loops().start(
       {
         name: 'backlog',

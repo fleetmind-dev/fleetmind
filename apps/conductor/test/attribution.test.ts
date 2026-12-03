@@ -156,10 +156,14 @@ async function run(lines: string[], extra: Record<string, unknown> = {}): Promis
     ...extra,
   })
   if (!spawned.ok) throw new Error(`spawn refused: ${spawned.rule}: ${spawned.message}`)
-  await waitFor(() => {
-    const state = store().worker(spawned.workerId)?.state
-    return state !== 'starting' && state !== 'running'
-  }, 'the worker to end')
+  await waitFor(
+    () => {
+      const state = store().worker(spawned.workerId)?.state
+      return state !== 'starting' && state !== 'running'
+    },
+    'the worker to end',
+    60_000,
+  )
   lastWorker = spawned.workerId
   return store()
     .events(spawned.workerId)

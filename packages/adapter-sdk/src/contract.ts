@@ -171,10 +171,12 @@ export function adapterContract(driver: ContractDriver): void {
         const pidFile = join(root, 'background.pid')
         const prompt = `${driver.prompts.background(pidFile)}\n${driver.prompts.sleep(60_000)}`
         const pending = collect(adapter, handle, prompt)
+        // Wait for the pid itself: an empty file reads as 0, and kill(0) hits our own group.
+        const read = () => (existsSync(pidFile) ? readFileSync(pidFile, 'utf8').trim() : '')
         const until = Date.now() + 5_000
-        while (!existsSync(pidFile) && Date.now() < until)
-          await new Promise((r) => setTimeout(r, 50))
-        const pid = Number(readFileSync(pidFile, 'utf8'))
+        while (!read() && Date.now() < until) await new Promise((r) => setTimeout(r, 50))
+        const pid = Number(read())
+        if (!Number.isInteger(pid) || pid <= 1) throw new Error(`no helper pid in ${pidFile}`)
         expect(alive(pid)).toBe(true)
         await adapter.stop(handle, mode)
         await pending
