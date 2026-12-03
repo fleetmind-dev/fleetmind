@@ -52,7 +52,7 @@ describe('the command list and the repository checks (acceptance 21)', () => {
     expect(handlers.filter((command) => !named(command))).toEqual([])
   })
 
-  it('scans for secrets in CI and before each commit, and runs CI only on the self-hosted runners', () => {
+  it('scans for secrets in CI and before each commit, and never runs a fork on our machines', () => {
     const root = new URL('../../../', import.meta.url)
     const read = (path: string) => readFileSync(new URL(path, root), 'utf8')
     expect(read('.github/workflows/secrets.yml')).toMatch(/gitleaks" detect --source \. --config/)
@@ -66,13 +66,17 @@ describe('the command list and the repository checks (acceptance 21)', () => {
       const text = read(`.github/workflows/${file}`)
       const jobs = text.match(/^ {4}runs-on: .*$/gm) ?? []
       expect(jobs.length, file).toBeGreaterThan(0)
+      // The maintainers' own machines, or GitHub's (the public mirror runs there); nothing else.
+      const runners = jobs.map((line) => line.trim())
+      const allowed = ['runs-on: [self-hosted, mac]', 'runs-on: ubuntu-latest']
       expect(
-        jobs.filter((line) => line.trim() !== 'runs-on: [self-hosted, mac]'),
+        runners.filter((line) => !allowed.includes(line)),
         file,
       ).toEqual([])
+      const selfHosted = runners.includes('runs-on: [self-hosted, mac]')
       // Code from a fork's pull request never runs on the maintainers' machines; a
       // pull_request_target job checks out the base commit only.
-      if (/^ {2}pull_request:/m.test(text)) {
+      if (selfHosted && /^ {2}pull_request:/m.test(text)) {
         expect(text, file).toContain(
           'github.event.pull_request.head.repo.full_name == github.repository',
         )

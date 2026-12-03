@@ -1,4 +1,4 @@
-import { type ChildProcess, execFile, spawn } from 'node:child_process'
+import { type ChildProcess, execFile, spawn, spawnSync } from 'node:child_process'
 import {
   existsSync,
   mkdirSync,
@@ -163,26 +163,19 @@ describe('worker lifecycle (acceptance 4)', () => {
   })
 
   it('ends a worker at its time to live, wherever it is', async () => {
-    // A helper the agent started, in its process group: it must go with the worker.
-    const pidFile = join(h.dir, 'helper.pid')
+    // A helper the agent started, in its process group: it must go with the worker. Its pid
+    // file is in the worker's own directory, the one place a sandboxed worker may write, and the
+    // helper is found by that path: under bubblewrap the pid it writes is in another namespace.
     const run = spawned(
       h.conductor.workers.spawn({
-        prompt: `!background ${pidFile}\n!sleep 60000`,
+        prompt: '!background helper.pid\n!sleep 60000',
         ttlSeconds: 2,
         spawnedBy: 'test',
       }),
     )
-    const pid = Number(
-      await waitFor(() => existsSync(pidFile) && readFileSync(pidFile, 'utf8'), 'the helper'),
-    )
-    const alive = () => {
-      try {
-        process.kill(pid, 0)
-        return true
-      } catch {
-        return false
-      }
-    }
+    const pidFile = join(node.dir, 'workers', run.workerId, 'work', 'helper.pid')
+    const alive = () => spawnSync('pgrep', ['-f', `setInterval.* ${pidFile}$`]).status === 0
+    await waitFor(() => alive(), 'the helper')
     expect(alive()).toBe(true)
     const row = await ended(run.workerId)
     expect(row).toMatchObject({ state: 'expired', end_reason: 'time to live reached' })

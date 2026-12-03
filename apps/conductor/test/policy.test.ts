@@ -1312,9 +1312,11 @@ describe('two accounts on one node (acceptance 7)', () => {
     })
     await h.allow(node, 'second-account')
     const other = join(accountProfileDir(node.dir, 'second-account', 'fake'), 'login.json')
+    // A place the worker can see but not write. Not /tmp: bubblewrap gives each worker its own.
+    const outside = join(h.dir, 'sandbox-escape')
     const result = spawned(
       h.conductor.workers.spawn({
-        prompt: `!sh cat ${other}\n!sh cat ${join(node.dir, 'keys.json')}\n!sh touch /tmp/fleetmind-sandbox-escape`,
+        prompt: `!sh cat ${other}\n!sh cat ${join(node.dir, 'keys.json')}\n!sh touch ${outside}`,
         account: 'first-account',
         scope: { tier: 'bypass' },
         spawnedBy: 'test',
@@ -1323,7 +1325,8 @@ describe('two accounts on one node (acceptance 7)', () => {
     await ended(result.workerId)
     const output = texts(result.workerId)
     expect(output.every((line) => !line.startsWith('exit 0'))).toBe(true)
-    expect(existsSync('/tmp/fleetmind-sandbox-escape')).toBe(false)
+    expect(output).toHaveLength(3)
+    expect(existsSync(outside)).toBe(false)
   })
 })
 

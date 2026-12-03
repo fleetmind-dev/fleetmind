@@ -186,11 +186,14 @@ export async function runAgent(options) {
     sleep: (rest) => sleep(Number(rest)),
     // A helper the agent started (a dev server, a watcher): same process group, not waited for.
     background: (rest) => {
-      const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {
+      // The pid file's path is on the command line too, so a test can find the helper from
+      // outside a sandbox with its own pid namespace, where the pid written here means nothing.
+      const pidFile = file(rest)
+      const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)', pidFile], {
         stdio: 'ignore',
       })
       child.unref()
-      writeFileSync(file(rest), String(child.pid))
+      writeFileSync(pidFile, String(child.pid))
       say('started')
     },
     // A timer keeps the process alive: a pending promise alone would let it exit.

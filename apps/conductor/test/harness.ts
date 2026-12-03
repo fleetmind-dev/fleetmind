@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { platform, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ClaudeCodeAdapter } from '@fleetmind/adapter-claude-code'
@@ -226,8 +226,15 @@ export function readyProbe(
   }
 }
 
+/**
+ * Where a test keeps its nodes. On Linux, bubblewrap gives every worker a private /tmp, so a
+ * test under /tmp would hide its files from the worker by accident and prove nothing about the
+ * sandbox's own rules; /var/tmp is seen as it is, like a real node's directory.
+ */
+const TEST_ROOT = platform() === 'linux' ? '/var/tmp' : tmpdir()
+
 export class Harness {
-  readonly dir = mkdtempSync(join(tmpdir(), 'fleetmind-test-'))
+  readonly dir = mkdtempSync(join(TEST_ROOT, 'fleetmind-test-'))
   /** Every log line of the conductor and the nodes, for the secret canary tests. */
   readonly logs: string[] = []
   readonly nodes: TestNode[] = []
