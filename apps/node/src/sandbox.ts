@@ -162,9 +162,10 @@ export function sandboxArgv(kind: SandboxKind, paths: SandboxPaths, argv: string
     // shortcut: a program kept under /tmp is not visible either; bind it back if one ever is.
     '--tmpfs',
     '/tmp',
-    // Order matters: hide first, then put the worker's own places back.
+    // Order matters: hide first, then put the worker's own places back. The list is made when
+    // the node starts; a path gone since has nothing to hide, and bwrap cannot mount over it.
     ...paths.hidden.flatMap((path) =>
-      isDir(path) ? ['--tmpfs', path] : ['--ro-bind', '/dev/null', path],
+      !existsSync(path) ? [] : isDir(path) ? ['--tmpfs', path] : ['--ro-bind', '/dev/null', path],
     ),
     ...paths.own.flatMap((path) => ['--bind', path, path]),
     ...paths.roots.flatMap((path) => [paths.writableRoots ? '--bind' : '--ro-bind', path, path]),

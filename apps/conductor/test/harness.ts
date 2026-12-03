@@ -233,6 +233,13 @@ export function readyProbe(
  */
 const TEST_ROOT = platform() === 'linux' ? '/var/tmp' : tmpdir()
 
+// A node hides every recorded conductor directory from its workers. Test files run side by side
+// and delete theirs when done, so each file keeps its own list.
+process.env.FLEETMIND_CONDUCTOR_DIRS_FILE = join(
+  process.env.FLEETMIND_TEST_TMP ?? tmpdir(),
+  `conductor-dirs-${process.pid}`,
+)
+
 export class Harness {
   readonly dir = mkdtempSync(join(TEST_ROOT, 'fleetmind-test-'))
   /** Every log line of the conductor and the nodes, for the secret canary tests. */

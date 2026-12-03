@@ -29,8 +29,11 @@ describe('sandbox command lines', () => {
     const state = mkdtempSync(join(tmpdir(), 'fleetmind-sandbox-'))
     const file = join(state, 'secret-file')
     writeFileSync(file, 'x')
-    const argv = sandboxArgv('bwrap', { ...paths, hidden: [state, file] }, ['agent'])
+    // Gone since the node started: nothing to hide, and bwrap could not mount over it.
+    const gone = join(state, 'gone')
+    const argv = sandboxArgv('bwrap', { ...paths, hidden: [state, file, gone] }, ['agent'])
     const text = argv.join(' ')
+    expect(text).not.toContain(gone)
     expect(argv[0]).toBe('bwrap')
     expect(text).toContain('--die-with-parent --unshare-pid')
     expect(text).toContain('--ro-bind / /')
